@@ -39,6 +39,13 @@ public final class PlaybackPolicy {
         return original ? album : 1;
     }
 
+    /** Show the whole photo when filling the screen would crop away more than a quarter of it. */
+    public static boolean fit(int width, int height, int screenWidth, int screenHeight) {
+        if (width <= 0 || height <= 0 || screenWidth <= 0 || screenHeight <= 0) return false;
+        double photo = (double) width / height, screen = (double) screenWidth / screenHeight;
+        return Math.min(photo / screen, screen / photo) < 0.75;
+    }
+
     public static int sampleSize(int width, int height, int screenWidth, int screenHeight) {
         int sample = 1;
         long budget = Math.min(4_000_000L, Math.max(1, (long) screenWidth * screenHeight * 2));

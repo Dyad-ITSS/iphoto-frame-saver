@@ -25,6 +25,7 @@ public final class CoreTests {
         refresh();
         sampling();
         orientation();
+        fit();
         cloud();
         legacy();
         serialization();
@@ -180,6 +181,15 @@ public final class CoreTests {
         check(PlaybackPolicy.orientation(8, 6, 1536, 2048, 4032, 3024) == 8, "EXIF always wins");
         check(PlaybackPolicy.orientation(0, 6, 1536, 2048, 0, 0) == 6,
                 "Unknown original size keeps album orientation");
+    }
+
+    private static void fit() {
+        check(PlaybackPolicy.fit(768, 1024, 1280, 800), "Portrait on landscape screen is shown whole");
+        check(PlaybackPolicy.fit(640, 640, 1280, 800), "Square loses 37% when cropped, so it is shown whole");
+        check(!PlaybackPolicy.fit(2048, 1536, 1280, 800), "4:3 landscape fills the 16:10 screen");
+        check(!PlaybackPolicy.fit(1920, 1080, 1280, 800), "16:9 landscape fills the screen");
+        check(PlaybackPolicy.fit(2048, 1536, 800, 1280), "Landscape on portrait screen is shown whole");
+        check(!PlaybackPolicy.fit(0, 0, 1280, 800), "Unknown size keeps crop");
     }
 
     private static JSONObject field(Object value) throws JSONException {

@@ -64,6 +64,7 @@ final class SlideshowController {
         for (int i = 0; i < 2; i++) {
             views[i] = new ImageView(context);
             views[i].setScaleType(ImageView.ScaleType.CENTER_CROP);
+            views[i].setBackgroundColor(Color.BLACK); // opaque bars when a photo is fitted
             views[i].setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             root.addView(views[i], new FrameLayout.LayoutParams(-1, -1));
         }
@@ -296,6 +297,8 @@ final class SlideshowController {
         incoming.setImageDrawable(null);
         if (bitmaps[front] != null) bitmaps[front].recycle();
         bitmaps[front] = bitmap;
+        incoming.setScaleType(PlaybackPolicy.fit(bitmap.getWidth(), bitmap.getHeight(), root.getWidth(), root.getHeight())
+                ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         incoming.setImageBitmap(bitmap);
         incoming.setAlpha(0f);
         incoming.bringToFront();
