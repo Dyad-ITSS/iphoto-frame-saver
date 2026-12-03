@@ -8,6 +8,7 @@ public final class FrameApp extends Application {
     @Override public void onCreate() {
         super.onCreate();
         repository = new Repository(this);
+        NightSchedule.apply(this, false, false); // arm the next change; boot and alarms do the switching
     }
     static Repository repo(Context context) {
         return ((FrameApp) context.getApplicationContext()).repository;

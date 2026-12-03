@@ -46,6 +46,30 @@ public final class PlaybackPolicy {
         return Math.min(photo / screen, screen / photo) < 0.75;
     }
 
+    /** Minutes past midnight for "HH:MM", or -1 when blank or invalid. */
+    public static int minutes(String hhmm) {
+        String[] parts = hhmm == null ? new String[0] : hhmm.trim().split(":");
+        if (parts.length != 2) return -1;
+        try {
+            int h = Integer.parseInt(parts[0]), m = Integer.parseInt(parts[1]);
+            return h >= 0 && h < 24 && m >= 0 && m < 60 ? h * 60 + m : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /** Whether minute-of-day {@code now} falls in the night window [off, on), which may wrap midnight. */
+    public static boolean night(int now, int off, int on) {
+        if (off < 0 || on < 0 || off == on) return false;
+        return off < on ? now >= off && now < on : now >= off || now < on;
+    }
+
+    /** Minutes until the next off or on time (1..1440). */
+    public static int untilChange(int now, int off, int on) {
+        int toOff = ((off - now) % 1440 + 1440) % 1440, toOn = ((on - now) % 1440 + 1440) % 1440;
+        return Math.min(toOff == 0 ? 1440 : toOff, toOn == 0 ? 1440 : toOn);
+    }
+
     public static int sampleSize(int width, int height, int screenWidth, int screenHeight) {
         int sample = 1;
         long budget = Math.min(4_000_000L, Math.max(1, (long) screenWidth * screenHeight * 2));

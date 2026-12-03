@@ -26,6 +26,7 @@ public final class CoreTests {
         sampling();
         orientation();
         fit();
+        night();
         cloud();
         legacy();
         serialization();
@@ -190,6 +191,22 @@ public final class CoreTests {
         check(!PlaybackPolicy.fit(1920, 1080, 1280, 800), "16:9 landscape fills the screen");
         check(PlaybackPolicy.fit(2048, 1536, 800, 1280), "Landscape on portrait screen is shown whole");
         check(!PlaybackPolicy.fit(0, 0, 1280, 800), "Unknown size keeps crop");
+    }
+
+    private static void night() {
+        int off = PlaybackPolicy.minutes("22:00"), on = PlaybackPolicy.minutes("06:30");
+        check(off == 1320 && on == 390, "Parse HH:MM");
+        check(PlaybackPolicy.minutes("") == -1 && PlaybackPolicy.minutes("25:00") == -1
+                && PlaybackPolicy.minutes("7") == -1, "Blank or invalid time disables");
+        check(PlaybackPolicy.night(23 * 60, off, on) && PlaybackPolicy.night(3 * 60, off, on), "Night wraps midnight");
+        check(PlaybackPolicy.night(off, off, on) && !PlaybackPolicy.night(on, off, on), "Off time starts night, on time ends it");
+        check(!PlaybackPolicy.night(12 * 60, off, on), "Midday is day");
+        check(PlaybackPolicy.night(13 * 60, 12 * 60, 14 * 60) && !PlaybackPolicy.night(15 * 60, 12 * 60, 14 * 60),
+                "Window within one day");
+        check(!PlaybackPolicy.night(23 * 60, -1, on) && !PlaybackPolicy.night(23 * 60, off, off), "Disabled schedule");
+        check(PlaybackPolicy.untilChange(21 * 60, off, on) == 60, "Next change is the off time");
+        check(PlaybackPolicy.untilChange(off, off, on) == 510, "At the off time, next change is the on time");
+        check(PlaybackPolicy.untilChange(6 * 60, off, on) == 30, "Next change is the on time");
     }
 
     private static JSONObject field(Object value) throws JSONException {
