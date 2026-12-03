@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.PowerManager;
 import io.github.martinwoodward.iphotoframesaver.core.PlaybackPolicy;
 import java.util.Calendar;
@@ -32,6 +33,10 @@ public final class NightSchedule extends BroadcastReceiver {
         Calendar cal = Calendar.getInstance();
         int now = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
         boolean night = PlaybackPolicy.night(now, off, on);
+        Intent service = new Intent(context, NightService.class);
+        if (!night) context.stopService(service);
+        else if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(service);
+        else context.startService(service);
         if (act && night) sleep(context);
         if (alarm && !night && ((now - on) % 1440 + 1440) % 1440 < 10) wake(context);
         int wait = PlaybackPolicy.untilChange(now, off, on);
