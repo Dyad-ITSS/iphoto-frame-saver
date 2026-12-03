@@ -15,8 +15,7 @@
         android:icon="@drawable/ic_frame" android:theme="@style/AppTheme"
         android:allowBackup="false" android:fullBackupContent="false"
         android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config"
-        android:supportsRtl="true"
-        android:testOnly="true">
+        android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -47,13 +46,6 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-        </receiver>
-        <receiver android:name=".NightAdmin" android:exported="true"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data android:name="android.app.device_admin" android:resource="@xml/night_admin" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
         <provider android:name=".DreamStateProvider"
