@@ -33,12 +33,10 @@ public final class SlideshowActivity extends Activity {
         controls = new LinearLayout(this);
         controls.setPadding(20, 12, 20, 12);
         controls.setBackgroundColor(0xdd101923);
-        Button next = new Button(this);
-        next.setText("Next photo");
+        Button next = button("Next photo");
         next.setOnClickListener(v -> slideshow.next());
         controls.addView(next);
-        Button settings = new Button(this);
-        settings.setText("Settings");
+        Button settings = button("Settings");
         settings.setOnClickListener(v -> {
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
             finish();
@@ -49,6 +47,17 @@ public final class SlideshowActivity extends Activity {
         root.addView(controls, params);
         controls.setVisibility(View.GONE);
         setContentView(root);
+    }
+
+    // Cheap frame touch panels jitter by up to ~60 px vertically; small buttons cancel mid-press.
+    private Button button(String text) {
+        float dp = getResources().getDisplayMetrics().density;
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(28);
+        b.setMinHeight(Math.round(120 * dp));
+        b.setMinWidth(Math.round(260 * dp));
+        return b;
     }
 
     private void immersive() {
